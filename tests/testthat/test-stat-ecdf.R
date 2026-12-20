@@ -32,6 +32,10 @@ test_that("weighted ecdf computes sensible results", {
     wecdf(x, pi)(ux)
   )
 
+  # Keep weights in sorted order and avoid integer overflow
+  weighted <- wecdf(c(3, 1, 2), c(2000000000L, 2000000000L, 1000000000L))
+  expect_equal(weighted(1:3), c(0.4, 0.6, 1))
+
   # Tabulated weights should be the same as the original
   tab <- as.data.frame(table(x), stringsAsFactors = FALSE)
   tab$x <- as.numeric(tab$x)

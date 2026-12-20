@@ -163,17 +163,13 @@ wecdf <- function(x, weights = NULL) {
     ))
   }
 
-  # Link each observation to unique value
   vals <- unique0(x)
-  matched <- match(x, vals)
-
-  # Instead of tabulating `matched`, as we would for unweighted `ecdf(x)`,
-  # we sum weights per unique value of `x`
-  agg_weights <- vapply(
-    split(weights, matched),
-    sum,
-    numeric(1)
-  )
+  if (length(vals) == length(x)) {
+    # The weights are already sorted with x and there are no ties to sum.
+    agg_weights <- as.double(weights)
+  } else {
+    agg_weights <- vapply(split(weights, match(x, vals)), sum, numeric(1))
+  }
 
   # Like `ecdf(x)`, we return an approx function
   stats::approxfun(
